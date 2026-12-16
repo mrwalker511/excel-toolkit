@@ -7,6 +7,16 @@ description: Explain what one Excel formula depends on, find structural traps (m
 
 Python module: `excel_toolkit.skills.formula_debugger`
 
+## Command line
+
+```bash
+excel-toolkit inspect-formula model.xlsx --sheet Sales --cell F2
+excel-toolkit upgrade-formula model.xlsx --sheet Sales --cell F2 --formula '=INDEX(Prices!$B:$B,MATCH(A2,Prices!$A:$A,0))' --fill-down-to 200
+excel-toolkit verify model.xlsx model_upgraded.xlsx
+```
+
+Every command prints one JSON object (always under 8,000 characters) and exits 0; a bad input prints `{"error": ..., "type": ...}` and exits 1. Add `--recalc off` to skip the LibreOffice recalculation where a command offers it.
+
 ## Inspect
 `inspect_cell_formula(path, sheet_name, cell_coord)` returns a `FormulaInspection`:
 - `formula` and `cached_value` (None when the file holds no stored result)

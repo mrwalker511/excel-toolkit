@@ -7,6 +7,16 @@ description: Turn a spreadsheet model's typed inputs into a live Base/Upside/Dow
 
 Python module: `excel_toolkit.skills.scenario_builder`
 
+## Command line
+
+```bash
+excel-toolkit detect-drivers model.xlsx --sheet Model --max-candidates 10
+excel-toolkit build-scenarios model.xlsx --sheet Model --drivers B2,B3,B4 --output-cell B14 --sensitivity '{"row_driver": "B2", "col_driver": "B3"}'
+```
+`--drivers` also takes a JSON list of driver objects, and `--drivers` and `--sensitivity` take `@file.json`.
+
+Every command prints one JSON object (always under 8,000 characters) and exits 0; a bad input prints `{"error": ..., "type": ...}` and exits 1. Add `--recalc off` to skip the LibreOffice recalculation where a command offers it.
+
 ## Steps
 1. Run `detect_driver_candidates(path, sheet_name)`. It ranks typed numbers on the sheet by how many formulas sit downstream of them (`total_dependents`), with a label taken from the nearest text to the left. Numbers read only inside multi-cell ranges (data columns feeding a SUM) are skipped and counted in `skipped_range_only`.
 2. Show the user the top candidates and confirm which drivers to move, the output cell, and any Upside/Downside values. Defaults are live formulas at Base x (1 +/- 10%); set `higher_is_better: false` for costs so Upside goes down.
