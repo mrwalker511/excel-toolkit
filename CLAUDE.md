@@ -1,12 +1,15 @@
-# excel-toolkit: rules for every change
+# excel-toolkit — Engineering Guardrails
 
-These rules are non-negotiable. Read them before touching any code in this repo.
+## Stack & Environment
+- Python 3.12, Pydantic v2, openpyxl, pandas, FastMCP, FastAPI, pytest.
+- Always run `pytest` after every change and fix failures before finishing.
 
-1. **Never mutate source `.xlsx` files.** All writes must use `safe_save()` from `verifier.py`.
-2. **Freeze `models.py` after Wave 1.** Additive subclasses only; never break existing fields.
-3. **Live formulas only.** Never write static Python-calculated totals into summary, KPI, or scenario cells; always write Excel formulas starting with `=`.
-4. **Keep all tool JSON responses under 8KB (~2,000 tokens).** Never return raw full-sheet dumps.
-5. **`openpyxl` does not evaluate formulas on save.** Assert formula strings with `data_only=False` in unit tests unless LibreOffice `soffice` is invoked.
+## Non-Negotiable Rules
+1. **Never mutate source `.xlsx` files.** All write operations must use `safe_save()` from `verifier.py`.
+2. **Freeze `models.py` after Wave 1.** Skills may import from `models.py` or add new subclasses, but never break existing field names or types.
+3. **Live formulas only.** Never write static Python-calculated totals into summary, KPI, or scenario output cells—always write Excel formula strings starting with `=`.
+4. **Compact JSON outputs.** Every tool response must stay under ~8KB (~2,000 tokens). Never return raw full-sheet row dumps.
+5. **openpyxl Formula Evaluation Rule:** `openpyxl` does not calculate formula results on save. In unit tests, assert formula strings using `data_only=False` (or invoke LibreOffice headless `soffice` when installed)—do not expect `data_only=True` to contain newly evaluated values.
 
 ## Layout
 
