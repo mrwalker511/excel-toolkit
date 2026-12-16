@@ -1,6 +1,6 @@
 # excel-toolkit
 
-Safe, token-budgeted Excel tools for agents: workbook profiling and verification (Wave 1) plus four skills (Wave 2): Model Health Auditor, Formula Debugger & Upgrader, Messy Export Normalizer and Two-Sheet Reconciler.
+Safe, token-budgeted Excel tools for agents: workbook profiling and verification (Wave 1) plus six skills: Model Health Auditor, Formula Debugger & Upgrader, Messy Export Normalizer and Two-Sheet Reconciler (Wave 2), and Scenario & Sensitivity Builder and Executive Summary Builder (Wave 3).
 
 See `CLAUDE.md` for the rules every change follows and `skills/*/SKILL.md` for how each skill is used.
 
