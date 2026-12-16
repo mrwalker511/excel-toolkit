@@ -7,6 +7,15 @@ description: Add a print-ready Executive_Summary sheet to the front of a workboo
 
 Python module: `excel_toolkit.skills.summary_builder`
 
+## Command line
+
+```bash
+excel-toolkit build-summary sales_clean.xlsx --data-sheet "Sales Export" --group-by Region --value Amount --date "Invoice Date" --period quarter --bullet "West grew fastest this quarter"
+```
+`--kpis` takes a JSON list of KPI specs (or `@kpis.json`); repeat `--bullet` for each takeaway. Other options: `--max-groups`, `--value-format`, `--chart`, `--header-row`, `--suffix`.
+
+Every command prints one JSON object (always under 8,000 characters) and exits 0; a bad input prints `{"error": ..., "type": ...}` and exits 1. Add `--recalc off` to skip the LibreOffice recalculation where a command offers it.
+
 ## Steps
 1. If the data is messy (title rows, subtotals, text numbers, mixed dates), run the Messy Export Normalizer first and summarise its `_clean` output.
 2. Agree the KPIs with the user (3 to 5), the column to group by, the value column and, for a trend, the date column.

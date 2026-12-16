@@ -7,6 +7,16 @@ description: Audit an Excel model for overwritten formulas, broken formula patte
 
 Python module: `excel_toolkit.skills.auditor`
 
+## Command line
+
+```bash
+excel-toolkit profile model.xlsx
+excel-toolkit audit model.xlsx --max-issues 30
+excel-toolkit annotate model.xlsx --suffix _audited
+```
+
+Every command prints one JSON object (always under 8,000 characters) and exits 0; a bad input prints `{"error": ..., "type": ...}` and exits 1. Add `--recalc off` to skip the LibreOffice recalculation where a command offers it.
+
 ## When to use
 - "Can I trust this model?", "audit this workbook", "find hardcodes", "why are the totals off?"
 - Before handing a model to someone else, or before editing it.

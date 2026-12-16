@@ -7,6 +7,16 @@ description: Reconcile two lists (ledger vs bank, invoices vs payments, system A
 
 Python module: `excel_toolkit.skills.reconciler`
 
+## Command line
+
+```bash
+excel-toolkit suggest-keys ledger.xlsx bank.xlsx --top 5
+excel-toolkit reconcile ledger.xlsx bank.xlsx --key-a "Invoice #" --amount-a Amount --key-b Reference --amount-b Value --tolerance 0.00
+```
+For lists that do not start in row 1 or are not on the first sheet, add `--sheet-a`, `--sheet-b`, `--header-row-a` and `--header-row-b`.
+
+Every command prints one JSON object (always under 8,000 characters) and exits 0; a bad input prints `{"error": ..., "type": ...}` and exits 1.
+
 ## Steps
 1. If the key columns are not obvious, run `suggest_join_keys(path_a, path_b)`. Score = 0.25 x header similarity + 0.50 x value overlap + 0.25 x uniqueness. Present the top pair and ask the user to confirm it, together with the amount column on each side.
 2. Run `reconcile_sheets(path_a, path_b, key_a, amount_a, key_b=None, amount_b=None, tolerance="0.00")`.

@@ -7,6 +7,16 @@ description: Clean a report-style Excel export (title banners, merged labels, su
 
 Python module: `excel_toolkit.skills.normalizer`
 
+## Command line
+
+```bash
+excel-toolkit analyze-export export.xlsx --sheet "Sales Export"
+excel-toolkit normalize export.xlsx --sheet "Sales Export" --table-name Sales
+```
+Add `--keep-duplicates` to keep exact duplicate rows. The JSON gives `output_path` (the `_clean.xlsx`), `power_query_path` (the `.pq` script) and `sheet` (the clean sheet's name, for the next command).
+
+Every command prints one JSON object (always under 8,000 characters) and exits 0; a bad input prints `{"error": ..., "type": ...}` and exits 1.
+
 ## Steps
 1. `analyze_messy_export(path, sheet_name=None)` and summarise what it found: header row, banner rows, merged ranges, subtotal and footer rows, per-column date formats, currency text, numbers stored as text, whitespace and duplicate rows. Nothing is written.
 2. Confirm anything surprising with the user (for example a column that looks day-first, or rows about to be dropped as subtotals).

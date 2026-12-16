@@ -17,7 +17,8 @@
 - `src/excel_toolkit/profiler.py`: builds a token-budgeted `WorkbookManifest`
 - `src/excel_toolkit/verifier.py`: `safe_save()` and `verify_workbook()`
 - `src/excel_toolkit/skills/`: Wave 2 skills (`auditor`, `formula_debugger`, `normalizer`, `reconciler`) and Wave 3 skills (`scenario_builder`, `summary_builder`); their response models live in `skills/schemas.py`, not in `models.py`
-- `skills/<skill-name>/SKILL.md`: how an agent should use each skill
+- `src/excel_toolkit/cli.py`: the `excel-toolkit` command line; every subcommand prints one JSON object under 8,000 characters
+- `skills/<skill-name>/SKILL.md`: how an agent should use each skill through the CLI; `excel-toolkit-router` routes requests and defines the standard chains. `tests/test_skills.py` checks every documented flag against `cli.py`
 - `tests/`: fixtures are generated programmatically; no binary fixtures are committed
 
 ## Dev

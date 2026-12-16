@@ -11,11 +11,15 @@ dependencies = [
     "openpyxl",
     "pandas",
     "pydantic>=2",
+    "pyyaml",
     "fastmcp",
     "fastapi",
     "uvicorn",
     "pytest",
 ]
+
+[project.scripts]
+excel-toolkit = "excel_toolkit.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
