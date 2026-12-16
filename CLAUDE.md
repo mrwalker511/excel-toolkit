@@ -13,6 +13,8 @@ These rules are non-negotiable. Read them before touching any code in this repo.
 - `src/excel_toolkit/models.py`: shared Pydantic v2 schemas (frozen after Wave 1)
 - `src/excel_toolkit/profiler.py`: builds a token-budgeted `WorkbookManifest`
 - `src/excel_toolkit/verifier.py`: `safe_save()` and `verify_workbook()`
+- `src/excel_toolkit/skills/`: Wave 2 skills (`auditor`, `formula_debugger`, `normalizer`, `reconciler`); their response models live in `skills/schemas.py`, not in `models.py`
+- `skills/<skill-name>/SKILL.md`: how an agent should use each skill
 - `tests/`: fixtures are generated programmatically; no binary fixtures are committed
 
 ## Dev
