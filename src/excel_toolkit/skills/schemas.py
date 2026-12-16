@@ -214,3 +214,148 @@ class ReconciliationResult(_Base):
     unexplained: str = Field(description="Always '0.00' when the bridge is complete.")
     top_variances: list[VarianceSample] = Field(default_factory=list, max_length=10)
     notes: list[str] = Field(default_factory=list)
+
+
+# --------------------------------------------------------------------------- scenario builder (Wave 3)
+
+
+class DriverCandidate(_Base):
+    sheet: str
+    cell: str
+    label: str | None = None
+    value: float
+    number_format: str = "General"
+    direct_dependents: int = Field(ge=0, description="Formulas that reference this cell directly.")
+    total_dependents: int = Field(ge=0, description="Formulas downstream of this cell, directly or indirectly.")
+    sample_dependents: list[str] = Field(default_factory=list, max_length=5)
+
+
+class DriverScan(_Base):
+    schema_version: str = SCHEMA_VERSION
+    file_name: str
+    sheet: str
+    numeric_inputs_scanned: int = Field(ge=0)
+    candidates: list[DriverCandidate] = Field(default_factory=list, description="Highest fan-out first; capped.")
+    candidate_count: int = Field(ge=0, description="Candidates found before the cap.")
+    skipped_range_only: int = Field(default=0, description="Inputs referenced only inside multi-cell ranges (data, not drivers).")
+    unresolved_refs: list[str] = Field(default_factory=list, max_length=10)
+    notes: list[str] = Field(default_factory=list)
+
+
+class DriverSpec(_Base):
+    """One driver to move onto the Assumptions tab."""
+
+    cell: str = Field(description="Coordinate on the model sheet, e.g. 'B3' or 'Model!B3'.")
+    label: str | None = None
+    base: float | None = Field(default=None, description="Defaults to the cell's current value.")
+    upside: float | None = Field(default=None, description="Typed Upside value; default is a live Base x (1 +/- flex_pct).")
+    downside: float | None = Field(default=None, description="Typed Downside value; default is a live Base x (1 -/+ flex_pct).")
+    flex_pct: float = Field(default=0.10, ge=0, le=10)
+    higher_is_better: bool = Field(default=True, description="False flips the flex direction (costs, churn).")
+
+
+class SensitivitySpec(_Base):
+    """A 2-way sensitivity grid over two of the drivers."""
+
+    row_driver: str = Field(description="Driver cell whose values run down the rows.")
+    col_driver: str = Field(description="Driver cell whose values run across the columns.")
+    row_values: list[float] | None = Field(default=None, min_length=2, max_length=15)
+    col_values: list[float] | None = Field(default=None, min_length=2, max_length=15)
+    steps: int = Field(default=5, ge=2, le=15, description="Header count when values are not given.")
+    step_pct: float = Field(default=0.10, gt=0, le=1, description="Gap between generated headers, relative to the active value.")
+    output_higher_is_better: bool = Field(default=True, description="False puts green on low outputs.")
+
+
+class ScenarioDriverRow(_Base):
+    label: str
+    source_cell: str
+    assumptions_row: int
+    base: float
+    upside: float
+    downside: float
+    upside_live: bool = Field(description="True when Upside is a live formula off Base.")
+    downside_live: bool
+
+
+class SensitivityInfo(_Base):
+    range: str = Field(description="Grid of live formulas, e.g. 'Assumptions!C16:G20'.")
+    row_driver: str
+    col_driver: str
+    row_headers: str
+    col_headers: str
+    headers_live: bool = Field(description="True when headers are live offsets from the Active values.")
+    formula_length: int
+
+
+class ScenarioBuildResult(_Base):
+    schema_version: str = SCHEMA_VERSION
+    source_file: str
+    output_path: str
+    sheet: str
+    output_cell: str
+    selector_cell: str = "Assumptions!B2"
+    scenarios: list[str] = Field(default_factory=lambda: ["Base", "Upside", "Downside"])
+    drivers: list[ScenarioDriverRow] = Field(default_factory=list)
+    rewired_cells: list[str] = Field(default_factory=list)
+    scenario_outputs: str | None = Field(default=None, description="Live Base/Upside/Downside/Active output row.")
+    sensitivity: SensitivityInfo | None = None
+    verification: VerificationResult
+    audit_counts: dict[str, int] = Field(default_factory=dict)
+    audit_top: list[AuditIssue] = Field(default_factory=list, max_length=5)
+    passed: bool = Field(description="Verification passed and the audit found no CRITICAL or HIGH issue.")
+    notes: list[str] = Field(default_factory=list)
+
+
+# --------------------------------------------------------------------------- summary builder (Wave 3)
+
+KpiKind = Literal["sum", "average", "count", "sumifs", "countifs", "averageifs", "ratio"]
+NumberStyle = Literal["currency", "percent", "number", "integer"]
+
+
+class KpiCriterion(_Base):
+    column: str = Field(description="Header name or column letter on the data sheet.")
+    op: Literal["=", "<>", ">", ">=", "<", "<="] = "="
+    value: str | float | int
+
+
+class KpiSpec(_Base):
+    label: str = Field(min_length=1, max_length=40)
+    kind: KpiKind = "sum"
+    column: str | None = Field(default=None, description="Defaults to value_col.")
+    criteria: list[KpiCriterion] = Field(default_factory=list, max_length=5)
+    numerator: str | None = Field(default=None, description="ratio only: label of another KPI.")
+    denominator: str | None = Field(default=None, description="ratio only: label of another KPI.")
+    format: NumberStyle = "currency"
+
+
+class KpiCell(_Base):
+    label: str
+    cell: str
+    formula: str
+    format: NumberStyle
+
+
+class SummaryBuildResult(_Base):
+    schema_version: str = SCHEMA_VERSION
+    source_file: str
+    output_path: str
+    sheet: str = "Executive_Summary"
+    data_sheet: str
+    data_range: str
+    data_rows: int
+    kpis: list[KpiCell] = Field(default_factory=list)
+    breakdown_range: str
+    groups_shown: int
+    groups_total: int
+    other_row: bool = False
+    trend_range: str | None = None
+    periods: int = 0
+    chart: Literal["bar", "line"]
+    takeaways_range: str
+    formula_cells: int
+    hardcoded_number_cells: int = Field(description="Typed numbers on the summary sheet; always 0.")
+    verification: VerificationResult
+    audit_counts: dict[str, int] = Field(default_factory=dict)
+    audit_top: list[AuditIssue] = Field(default_factory=list, max_length=5)
+    passed: bool = Field(description="Verification passed and the audit found no CRITICAL or HIGH issue.")
+    notes: list[str] = Field(default_factory=list)
