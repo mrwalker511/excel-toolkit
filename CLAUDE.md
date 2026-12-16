@@ -10,3 +10,19 @@
 3. **Live formulas only.** Never write static Python-calculated totals into summary, KPI, or scenario output cells—always write Excel formula strings starting with `=`.
 4. **Compact JSON outputs.** Every tool response must stay under ~8KB (~2,000 tokens). Never return raw full-sheet row dumps.
 5. **openpyxl Formula Evaluation Rule:** `openpyxl` does not calculate formula results on save. In unit tests, assert formula strings using `data_only=False` (or invoke LibreOffice headless `soffice` when installed)—do not expect `data_only=True` to contain newly evaluated values.
+
+## Layout
+
+- `src/excel_toolkit/models.py`: shared Pydantic v2 schemas (frozen after Wave 1)
+- `src/excel_toolkit/profiler.py`: builds a token-budgeted `WorkbookManifest`
+- `src/excel_toolkit/verifier.py`: `safe_save()` and `verify_workbook()`
+- `src/excel_toolkit/skills/`: Wave 2 skills (`auditor`, `formula_debugger`, `normalizer`, `reconciler`); their response models live in `skills/schemas.py`, not in `models.py`
+- `skills/<skill-name>/SKILL.md`: how an agent should use each skill
+- `tests/`: fixtures are generated programmatically; no binary fixtures are committed
+
+## Dev
+
+```bash
+python3.12 -m venv .venv && .venv/bin/pip install -e .
+.venv/bin/pytest
+```

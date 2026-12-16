@@ -1,0 +1,857 @@
+{
+  "ColumnProfile": {
+    "additionalProperties": false,
+    "description": "One column of a sheet's used range, as seen below the header row.",
+    "properties": {
+      "letter": {
+        "description": "Column letter, e.g. 'C'.",
+        "title": "Letter",
+        "type": "string"
+      },
+      "header": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Header text, truncated.",
+        "title": "Header"
+      },
+      "inferred_type": {
+        "default": "empty",
+        "enum": [
+          "empty",
+          "int",
+          "float",
+          "bool",
+          "datetime",
+          "str",
+          "formula",
+          "error",
+          "mixed"
+        ],
+        "title": "Inferred Type",
+        "type": "string"
+      },
+      "null_pct": {
+        "description": "Percent of empty data cells.",
+        "maximum": 100,
+        "minimum": 0,
+        "title": "Null Pct",
+        "type": "number"
+      },
+      "formula_ratio": {
+        "description": "Share of data cells holding a formula.",
+        "maximum": 1,
+        "minimum": 0,
+        "title": "Formula Ratio",
+        "type": "number"
+      }
+    },
+    "required": [
+      "letter",
+      "null_pct",
+      "formula_ratio"
+    ],
+    "title": "ColumnProfile",
+    "type": "object"
+  },
+  "SheetProfile": {
+    "$defs": {
+      "ColumnProfile": {
+        "additionalProperties": false,
+        "description": "One column of a sheet's used range, as seen below the header row.",
+        "properties": {
+          "letter": {
+            "description": "Column letter, e.g. 'C'.",
+            "title": "Letter",
+            "type": "string"
+          },
+          "header": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Header text, truncated.",
+            "title": "Header"
+          },
+          "inferred_type": {
+            "default": "empty",
+            "enum": [
+              "empty",
+              "int",
+              "float",
+              "bool",
+              "datetime",
+              "str",
+              "formula",
+              "error",
+              "mixed"
+            ],
+            "title": "Inferred Type",
+            "type": "string"
+          },
+          "null_pct": {
+            "description": "Percent of empty data cells.",
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Null Pct",
+            "type": "number"
+          },
+          "formula_ratio": {
+            "description": "Share of data cells holding a formula.",
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Formula Ratio",
+            "type": "number"
+          }
+        },
+        "required": [
+          "letter",
+          "null_pct",
+          "formula_ratio"
+        ],
+        "title": "ColumnProfile",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Compact profile of one worksheet.",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "bounding_box": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Used range in A1 notation, e.g. 'A1:F120'; None if empty.",
+        "title": "Bounding Box"
+      },
+      "n_rows": {
+        "minimum": 0,
+        "title": "N Rows",
+        "type": "integer"
+      },
+      "n_cols": {
+        "minimum": 0,
+        "title": "N Cols",
+        "type": "integer"
+      },
+      "header_row": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "1-based row index of the detected header row.",
+        "title": "Header Row"
+      },
+      "columns": {
+        "items": {
+          "$ref": "#/$defs/ColumnProfile"
+        },
+        "title": "Columns",
+        "type": "array"
+      },
+      "columns_truncated": {
+        "default": 0,
+        "description": "Columns omitted to fit the token budget.",
+        "minimum": 0,
+        "title": "Columns Truncated",
+        "type": "integer"
+      },
+      "formula_count": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Formula Count",
+        "type": "integer"
+      },
+      "formula_ratio": {
+        "default": 0.0,
+        "description": "Formula cells / non-empty cells.",
+        "maximum": 1,
+        "minimum": 0,
+        "title": "Formula Ratio",
+        "type": "number"
+      },
+      "formula_patterns": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "description": "Top R1C1-normalised formula patterns -> occurrence count.",
+        "title": "Formula Patterns",
+        "type": "object"
+      },
+      "error_counts": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "description": "Excel error token -> count.",
+        "title": "Error Counts",
+        "type": "object"
+      },
+      "sample_rows": {
+        "items": {
+          "items": {},
+          "type": "array"
+        },
+        "maxItems": 5,
+        "title": "Sample Rows",
+        "type": "array"
+      },
+      "rows_scanned": {
+        "default": 0,
+        "description": "Rows actually read; < n_rows means sampled.",
+        "minimum": 0,
+        "title": "Rows Scanned",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "name",
+      "bounding_box",
+      "n_rows",
+      "n_cols"
+    ],
+    "title": "SheetProfile",
+    "type": "object"
+  },
+  "WorkbookManifest": {
+    "$defs": {
+      "ColumnProfile": {
+        "additionalProperties": false,
+        "description": "One column of a sheet's used range, as seen below the header row.",
+        "properties": {
+          "letter": {
+            "description": "Column letter, e.g. 'C'.",
+            "title": "Letter",
+            "type": "string"
+          },
+          "header": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Header text, truncated.",
+            "title": "Header"
+          },
+          "inferred_type": {
+            "default": "empty",
+            "enum": [
+              "empty",
+              "int",
+              "float",
+              "bool",
+              "datetime",
+              "str",
+              "formula",
+              "error",
+              "mixed"
+            ],
+            "title": "Inferred Type",
+            "type": "string"
+          },
+          "null_pct": {
+            "description": "Percent of empty data cells.",
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Null Pct",
+            "type": "number"
+          },
+          "formula_ratio": {
+            "description": "Share of data cells holding a formula.",
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Formula Ratio",
+            "type": "number"
+          }
+        },
+        "required": [
+          "letter",
+          "null_pct",
+          "formula_ratio"
+        ],
+        "title": "ColumnProfile",
+        "type": "object"
+      },
+      "SheetProfile": {
+        "additionalProperties": false,
+        "description": "Compact profile of one worksheet.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "bounding_box": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Used range in A1 notation, e.g. 'A1:F120'; None if empty.",
+            "title": "Bounding Box"
+          },
+          "n_rows": {
+            "minimum": 0,
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "n_cols": {
+            "minimum": 0,
+            "title": "N Cols",
+            "type": "integer"
+          },
+          "header_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "1-based row index of the detected header row.",
+            "title": "Header Row"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/$defs/ColumnProfile"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "columns_truncated": {
+            "default": 0,
+            "description": "Columns omitted to fit the token budget.",
+            "minimum": 0,
+            "title": "Columns Truncated",
+            "type": "integer"
+          },
+          "formula_count": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Formula Count",
+            "type": "integer"
+          },
+          "formula_ratio": {
+            "default": 0.0,
+            "description": "Formula cells / non-empty cells.",
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Formula Ratio",
+            "type": "number"
+          },
+          "formula_patterns": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Top R1C1-normalised formula patterns -> occurrence count.",
+            "title": "Formula Patterns",
+            "type": "object"
+          },
+          "error_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Excel error token -> count.",
+            "title": "Error Counts",
+            "type": "object"
+          },
+          "sample_rows": {
+            "items": {
+              "items": {},
+              "type": "array"
+            },
+            "maxItems": 5,
+            "title": "Sample Rows",
+            "type": "array"
+          },
+          "rows_scanned": {
+            "default": 0,
+            "description": "Rows actually read; < n_rows means sampled.",
+            "minimum": 0,
+            "title": "Rows Scanned",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "bounding_box",
+          "n_rows",
+          "n_cols"
+        ],
+        "title": "SheetProfile",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Token-budgeted overview of a workbook (target: JSON < 8 KB).",
+    "properties": {
+      "schema_version": {
+        "default": "1.0",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "file_name": {
+        "title": "File Name",
+        "type": "string"
+      },
+      "file_size_bytes": {
+        "minimum": 0,
+        "title": "File Size Bytes",
+        "type": "integer"
+      },
+      "sheet_count": {
+        "minimum": 0,
+        "title": "Sheet Count",
+        "type": "integer"
+      },
+      "sheets": {
+        "items": {
+          "$ref": "#/$defs/SheetProfile"
+        },
+        "title": "Sheets",
+        "type": "array"
+      },
+      "sheets_truncated": {
+        "default": 0,
+        "description": "Sheets omitted to fit the token budget.",
+        "minimum": 0,
+        "title": "Sheets Truncated",
+        "type": "integer"
+      },
+      "defined_names": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Defined Names",
+        "type": "array"
+      },
+      "has_cached_values": {
+        "description": "False when formula cells carry no cached results (e.g. last saved by openpyxl).",
+        "title": "Has Cached Values",
+        "type": "boolean"
+      },
+      "approx_tokens": {
+        "default": 0,
+        "description": "len(JSON) / 4, rounded up.",
+        "minimum": 0,
+        "title": "Approx Tokens",
+        "type": "integer"
+      },
+      "budget_actions": {
+        "description": "Reductions applied to fit the budget.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Budget Actions",
+        "type": "array"
+      }
+    },
+    "required": [
+      "file_name",
+      "file_size_bytes",
+      "sheet_count",
+      "has_cached_values"
+    ],
+    "title": "WorkbookManifest",
+    "type": "object"
+  },
+  "CellIssue": {
+    "additionalProperties": false,
+    "description": "One Excel error found in a cell.",
+    "properties": {
+      "sheet": {
+        "title": "Sheet",
+        "type": "string"
+      },
+      "cell": {
+        "description": "A1 coordinate.",
+        "title": "Cell",
+        "type": "string"
+      },
+      "error": {
+        "enum": [
+          "#REF!",
+          "#DIV/0!",
+          "#VALUE!",
+          "#NAME?",
+          "#N/A",
+          "#NUM!",
+          "#NULL!"
+        ],
+        "title": "Error",
+        "type": "string"
+      },
+      "formula": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Formula text, truncated.",
+        "title": "Formula"
+      },
+      "detected_by": {
+        "description": "recalc=LibreOffice result, cached=stored value, literal=error typed into cell, static=formula text check.",
+        "enum": [
+          "recalc",
+          "cached",
+          "literal",
+          "static"
+        ],
+        "title": "Detected By",
+        "type": "string"
+      },
+      "message": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Message"
+      }
+    },
+    "required": [
+      "sheet",
+      "cell",
+      "error",
+      "detected_by"
+    ],
+    "title": "CellIssue",
+    "type": "object"
+  },
+  "VerificationResult": {
+    "$defs": {
+      "CellIssue": {
+        "additionalProperties": false,
+        "description": "One Excel error found in a cell.",
+        "properties": {
+          "sheet": {
+            "title": "Sheet",
+            "type": "string"
+          },
+          "cell": {
+            "description": "A1 coordinate.",
+            "title": "Cell",
+            "type": "string"
+          },
+          "error": {
+            "enum": [
+              "#REF!",
+              "#DIV/0!",
+              "#VALUE!",
+              "#NAME?",
+              "#N/A",
+              "#NUM!",
+              "#NULL!"
+            ],
+            "title": "Error",
+            "type": "string"
+          },
+          "formula": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Formula text, truncated.",
+            "title": "Formula"
+          },
+          "detected_by": {
+            "description": "recalc=LibreOffice result, cached=stored value, literal=error typed into cell, static=formula text check.",
+            "enum": [
+              "recalc",
+              "cached",
+              "literal",
+              "static"
+            ],
+            "title": "Detected By",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message"
+          }
+        },
+        "required": [
+          "sheet",
+          "cell",
+          "error",
+          "detected_by"
+        ],
+        "title": "CellIssue",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Outcome of comparing a modified workbook against its source.",
+    "properties": {
+      "schema_version": {
+        "default": "1.0",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "original_file": {
+        "title": "Original File",
+        "type": "string"
+      },
+      "modified_file": {
+        "title": "Modified File",
+        "type": "string"
+      },
+      "passed": {
+        "description": "True when no new Excel errors were introduced.",
+        "title": "Passed",
+        "type": "boolean"
+      },
+      "mode": {
+        "enum": [
+          "libreoffice",
+          "static"
+        ],
+        "title": "Mode",
+        "type": "string"
+      },
+      "soffice_available": {
+        "title": "Soffice Available",
+        "type": "boolean"
+      },
+      "original_error_count": {
+        "minimum": 0,
+        "title": "Original Error Count",
+        "type": "integer"
+      },
+      "modified_error_count": {
+        "minimum": 0,
+        "title": "Modified Error Count",
+        "type": "integer"
+      },
+      "resolved_error_count": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Resolved Error Count",
+        "type": "integer"
+      },
+      "new_issue_count": {
+        "minimum": 0,
+        "title": "New Issue Count",
+        "type": "integer"
+      },
+      "new_issues": {
+        "description": "Capped list; see new_issue_count.",
+        "items": {
+          "$ref": "#/$defs/CellIssue"
+        },
+        "title": "New Issues",
+        "type": "array"
+      },
+      "notes": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Notes",
+        "type": "array"
+      }
+    },
+    "required": [
+      "original_file",
+      "modified_file",
+      "passed",
+      "mode",
+      "soffice_available",
+      "original_error_count",
+      "modified_error_count",
+      "new_issue_count"
+    ],
+    "title": "VerificationResult",
+    "type": "object"
+  },
+  "CellChange": {
+    "additionalProperties": false,
+    "description": "One cell that differs between two workbooks.",
+    "properties": {
+      "sheet": {
+        "title": "Sheet",
+        "type": "string"
+      },
+      "cell": {
+        "title": "Cell",
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "added",
+          "removed",
+          "value",
+          "formula"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "before": {
+        "default": null,
+        "title": "Before"
+      },
+      "after": {
+        "default": null,
+        "title": "After"
+      }
+    },
+    "required": [
+      "sheet",
+      "cell",
+      "kind"
+    ],
+    "title": "CellChange",
+    "type": "object"
+  },
+  "DiffLog": {
+    "$defs": {
+      "CellChange": {
+        "additionalProperties": false,
+        "description": "One cell that differs between two workbooks.",
+        "properties": {
+          "sheet": {
+            "title": "Sheet",
+            "type": "string"
+          },
+          "cell": {
+            "title": "Cell",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "added",
+              "removed",
+              "value",
+              "formula"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "before": {
+            "default": null,
+            "title": "Before"
+          },
+          "after": {
+            "default": null,
+            "title": "After"
+          }
+        },
+        "required": [
+          "sheet",
+          "cell",
+          "kind"
+        ],
+        "title": "CellChange",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Cell-level change log between a source workbook and its safe-saved copy.",
+    "properties": {
+      "schema_version": {
+        "default": "1.0",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source_file": {
+        "title": "Source File",
+        "type": "string"
+      },
+      "output_file": {
+        "title": "Output File",
+        "type": "string"
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "sheets_added": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Sheets Added",
+        "type": "array"
+      },
+      "sheets_removed": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Sheets Removed",
+        "type": "array"
+      },
+      "change_count": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Change Count",
+        "type": "integer"
+      },
+      "changes": {
+        "description": "Capped list; see change_count.",
+        "items": {
+          "$ref": "#/$defs/CellChange"
+        },
+        "title": "Changes",
+        "type": "array"
+      }
+    },
+    "required": [
+      "source_file",
+      "output_file"
+    ],
+    "title": "DiffLog",
+    "type": "object"
+  }
+}

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "excel-toolkit"
+version = "0.1.0"
+description = "Safe, token-budgeted Excel workbook profiling, verification and editing tools."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "openpyxl",
+    "pandas",
+    "pydantic>=2",
+    "fastmcp",
+    "fastapi",
+    "uvicorn",
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
